@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#31546c" />
+    <meta
+      name="description"
+      content="Ombor.uz — ombor qoldig‘i, kirim va chiqimni bitta tizimda boshqarish"
+    />
+    <title>Ombor.uz — aqlli ombor boshqaruvi</title>
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;900&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="index.css" />
+    <script src="./script.js" defer></script>
+  </head>
+
+  <body>
+    <header class="blue site-header" id="bosh-sahifa">
+      <div class="container navbar">
+        <a class="brand" href="#bosh-sahifa">Ombor<span>.uz</span></a>
+
+        <button
+          class="menu-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="main-menu"
+          aria-label="Menyuni ochish"
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+
+        <nav id="main-menu" aria-label="Asosiy menyu">
+          <a href="#bosh-sahifa">Bosh sahifa</a>
+          <a href="#imkoniyatlar">Imkoniyatlar</a>
+          <a href="#qanday-ishlaydi">Qanday ishlaydi?</a>
+          <a href="#savol-javob">Savol-javob</a>
+          <a href="#boglanish">Bog‘lanish</a>
+        </nav>
+
+        <a class="button light" href="#qanday-ishlaydi">Demoni ko‘rish</a>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="container two-columns">
+          <div>
+            <h1>Omboringizni <span>aqlli tizim</span> bilan boshqaring</h1>
+            <p>
+              Zaxira, kirim-chiqim va yetkazib beruvchilar bo‘yicha barcha
+              ma’lumot bitta oynada. Ortiqcha zaxira va tanqislikni oldindan
+              ko‘ring.
+            </p>
+            <a class="button" href="#qanday-ishlaydi">Demoni ko‘rish</a>
+          </div>
+
+          <img
+            class="hero-image"
+            src="img/hero-img.png"
+            alt="Ombor hisobining boshqaruv paneli"
+          />
+        </div>
+      </section>
+
+      <section class="section blue">
+        <div class="container">
+          <h2>Bizning hamkorlar</h2>
+          <p class="subtitle">
+            Biz bilan hamkorlik qilayotgan ishonchli kompaniyalar
+          </p>
+
+          <ul class="partners">
+            <li><img src="img/Olma_RGB.png.webp" alt="Olma" /></li>
+            <li><img src="img/black-berry.png" alt="Blackberry Market" /></li>
+            <li><img src="img/Havas.png" alt="Havas" /></li>
+            <li><img src="img/VIP%20BRAND.png" alt="VIP Brand" /></li>
+            <li><img src="img/Baraka-Market.png" alt="Baraka Market" /></li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="section" id="imkoniyatlar">
+        <div class="container">
+          <h2>Ombor<span>.uz</span> imkoniyatlari</h2>
+          <p class="subtitle">
+            Ombor hisobini yuritish uchun kerakli vositalar
+          </p>
+
+          <div class="cards">
+            <article>
+              <img src="img/box.png" alt="" width="20" height="20" />
+              <h3>Mahsulotlar</h3>
+              <p>Mahsulotlarni nomi va kodi bo‘yicha ro‘yxatga oling.</p>
+            </article>
+
+            <article>
+              <img src="img/down.png" alt="" width="20" height="20" />
+              <h3>Kirim</h3>
+              <p>Omborga kelgan mahsulotlar sonini qayd eting.</p>
+            </article>
+
+            <article>
+              <img src="img/up.png" alt="" width="20" height="20" />
+              <h3>Chiqim</h3>
+              <p>Ombordan chiqarilgan mahsulotlar hisobini yuriting.</p>
+            </article>
+
+            <article>
+              <img src="img/layers.png" alt="" width="20" height="20" />
+              <h3>Qoldiq nazorati</h3>
+              <p>Har bir mahsulotdan qancha qolganini ko‘ring.</p>
+            </article>
+
+            <article>
+              <img src="img/clock.png" alt="" width="20" height="20" />
+              <h3>Harakatlar tarixi</h3>
+              <p>Avvalgi kirim va chiqimlarni sana bo‘yicha kuzating.</p>
+            </article>
+
+            <article>
+              <img src="img/chart.png" alt="" width="20" height="20" />
+              <h3>Hisobotlar</h3>
+              <p>
+                Ombordagi mahsulotlar va harakatlar bo‘yicha hisobotlarni
+                ko‘ring.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section blue" id="qanday-ishlaydi">
+        <div class="container">
+          <h2><span>Ombor</span>.uz qanday ishlaydi?</h2>
+          <p class="subtitle">Uch qadamda ombor hisobini boshlang</p>
+
+          <div class="cards steps">
+            <article>
+              <span class="step-number">1</span>
+              <h3>Mahsulot qo‘shing</h3>
+              <p>USB kabel nomi va kodi bilan ro‘yxatga kiriting.</p>
+
+              <div class="step-tags">
+                <span class="step-tag">USB kabel</span>
+              </div>
+            </article>
+
+            <article>
+              <span class="step-number">2</span>
+              <h3>Kirim va chiqimni qayd eting</h3>
+              <p>24 dona kirim va 5 dona chiqimni qayd eting.</p>
+
+              <div class="step-tags">
+                <span class="step-tag step-tag-in">+24 kirim</span>
+                <span class="step-tag step-tag-out">−5 chiqim</span>
+              </div>
+            </article>
+
+            <article>
+              <span class="step-number">3</span>
+              <h3>Qoldiqni tekshiring</h3>
+              <p>Omborda 19 dona kabel qolganini ko‘ring.</p>
+
+              <div class="step-tags">
+                <span class="step-tag">19 dona qoldi</span>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="savol-javob">
+        <div class="container">
+          <h2>Ko‘p so‘raladigan savollar</h2>
+
+          <div class="faq">
+            <details open>
+              <summary>Ombor.uz kimlar uchun?</summary>
+              <p>Do‘konlar, kichik bizneslar va ombor egalari uchun.</p>
+            </details>
+
+            <details>
+              <summary>Mahsulot qoldig‘i qanday hisoblanadi?</summary>
+              <p>Kirim qoldiqni oshiradi, chiqim esa qoldiqni kamaytiradi.</p>
+            </details>
+
+            <details>
+              <summary>Oldingi kirim va chiqimlarni qayerdan ko‘raman?</summary>
+              <p>Ularni «Harakatlar tarixi» bo‘limida ko‘rishingiz mumkin.</p>
+            </details>
+
+            <details>
+              <summary>Ombor.uz’ni qanday sinab ko‘raman?</summary>
+              <p>
+                “Demoni ko‘rish” tugmasi orqali tizimning ishlash tartibini
+                ko‘ring.
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <section class="section contact" id="boglanish">
+        <div class="container two-columns">
+          <div class="contact-info">
+            <img
+              class="contact-image"
+              src="img/ombor-contact.png"
+              alt="Ombor mahsulotlari"
+            />
+            <span class="contact-badge">Ombor.uz</span>
+
+            <div class="contact-copy">
+              <h2>Sizga yordam berishga tayyormiz</h2>
+              <p>Ombor.uz bo‘yicha savolingizni yozing.</p>
+            </div>
+          </div>
+
+          <form class="contact-form">
+            <h2>Bog‘lanish</h2>
+
+            <label>
+              Ismingiz
+              <input
+                name="ism"
+                autocomplete="name"
+                placeholder="Ismingizni kiriting"
+                required
+              />
+            </label>
+
+            <label>
+              Telefon raqamingiz
+              <input
+                type="tel"
+                name="telefon"
+                autocomplete="tel"
+                placeholder="+998 90 123 45 67"
+                required
+              />
+            </label>
+
+            <label>
+              Xabaringiz
+              <textarea
+                name="xabar"
+                rows="4"
+                placeholder="Xabaringizni yozing"
+                required
+              ></textarea>
+            </label>
+
+            <button class="button" type="submit">Xabar yuborish</button>
+            <small role="status">Xabar yuborish uchun server kerak.</small>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer class="blue">
+      <div class="container">
+        <div class="navbar">
+          <a class="brand" href="#bosh-sahifa">Ombor.uz</a>
+
+          <nav aria-label="Pastki menyu">
+            <a href="#imkoniyatlar">Imkoniyatlar</a>
+            <a href="#qanday-ishlaydi">Qanday ishlaydi?</a>
+            <a href="#savol-javob">Savol-javob</a>
+            <a href="#boglanish">Bog‘lanish</a>
+          </nav>
+        </div>
+
+        <p>Mahsulot qoldig‘i va kirim-chiqim hisobini bir joyda yuriting.</p>
+        <p class="copyright">© 2026 Ombor.uz</p>
+      </div>
+    </footer>
+  </body>
+</html>
