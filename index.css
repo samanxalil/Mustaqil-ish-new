@@ -78,8 +78,6 @@ img {
     color: #e1ebf2;
 }
 
-/* Menyu */
-
 .site-header {
     position: sticky;
     top: 0;
@@ -141,8 +139,6 @@ nav a:hover {
     background: #fff;
 }
 
-/* Tugmalar */
-
 .button {
     display: inline-block;
     padding: 10px 18px;
@@ -169,8 +165,6 @@ nav a:hover {
     opacity: 0.7;
     cursor: default;
 }
-
-/* Bosh ekran */
 
 .hero {
     padding: 56px 0;
@@ -203,8 +197,6 @@ nav a:hover {
     object-fit: contain;
 }
 
-/* Hamkorlar */
-
 .partners {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -230,8 +222,6 @@ nav a:hover {
     height: 74px;
     object-fit: contain;
 }
-
-/* Kartochkalar va imkoniyatlar */
 
 .cards {
     display: grid;
@@ -263,7 +253,7 @@ nav a:hover {
     font-weight: 700;
 }
 
-/* 48 × 48 px fon qutisi, ichida 20 × 20 px ikon */
+
 #imkoniyatlar .cards article > img {
     width: 48px;
     height: 48px;
@@ -274,7 +264,7 @@ nav a:hover {
     object-fit: contain;
 }
 
-/* Qanday ishlaydi? */
+
 
 #qanday-ishlaydi {
     font-family: "Outfit", "Manrope", sans-serif;
@@ -334,7 +324,7 @@ nav a:hover {
     color: #ffc0c0;
 }
 
-/* Savol-javob */
+
 
 #savol-javob {
     background: #f4f6f8;
@@ -398,8 +388,6 @@ nav a:hover {
 .faq a {
     color: var(--blue);
 }
-
-/* Bog‘lanish */
 
 .contact {
     background: #edf2f5;
@@ -491,7 +479,7 @@ nav a:hover {
     color: var(--muted);
 }
 
-/* Footer */
+
 
 footer {
     padding-bottom: 16px;
@@ -504,7 +492,7 @@ footer {
     border-top: 1px solid #ffffff40;
 }
 
-/* Demo sahifasi */
+
 
 .totals h2 {
     font-size: 16px;
@@ -540,8 +528,22 @@ td {
     border-top: 1px solid #dee7ed;
     text-align: left;
 }
+.contact-form fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
 
-/* Planshet va mobil menyu */
+.contact-note {
+    color: #5d7385;
+    font-size: 14px;
+}
+
+.contact-form :disabled {
+    cursor: not-allowed;
+}
+
 
 @media (max-width: 800px) {
     .menu-toggle {
@@ -582,7 +584,7 @@ td {
     }
 }
 
-/* Telefon */
+
 
 @media (max-width: 520px) {
     .container {

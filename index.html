@@ -62,9 +62,8 @@
           <div>
             <h1>Omboringizni <span>aqlli tizim</span> bilan boshqaring</h1>
             <p>
-              Zaxira, kirim-chiqim va yetkazib beruvchilar bo‘yicha barcha
-              ma’lumot bitta oynada. Ortiqcha zaxira va tanqislikni oldindan
-              ko‘ring.
+              Mahsulot qoldig‘ini kuzating, kirim va chiqimni qayd eting hamda
+              ombor hisobotlarini bir joyda ko‘ring.
             </p>
             <a class="button" href="#qanday-ishlaydi">Demoni ko‘rish</a>
           </div>
@@ -86,7 +85,7 @@
 
           <ul class="partners">
             <li><img src="img/Olma_RGB.png.webp" alt="Olma" /></li>
-            <li><img src="img/black-berry.png" alt="Blackberry Market" /></li>
+            <li><img src="img/Blackberrym.webp" alt="Blackberry Market" /></li>
             <li><img src="img/Havas.png" alt="Havas" /></li>
             <li><img src="img/VIP%20BRAND.png" alt="VIP Brand" /></li>
             <li><img src="img/Baraka-Market.png" alt="Baraka Market" /></li>
@@ -201,9 +200,11 @@
 
             <details>
               <summary>Oldingi kirim va chiqimlarni qayerdan ko‘raman?</summary>
-              <p>Ularni «Harakatlar tarixi» bo‘limida ko‘rishingiz mumkin.</p>
+              <p>
+                «Harakatlar tarixi» bo‘limida mahsulot nomi, sana va miqdor
+                bo‘yicha kirim-chiqim yozuvlarini ko‘rishingiz mumkin.
+              </p>
             </details>
-
             <details>
               <summary>Ombor.uz’ni qanday sinab ko‘raman?</summary>
               <p>
@@ -233,40 +234,43 @@
 
           <form class="contact-form">
             <h2>Bog‘lanish</h2>
+            <p class="contact-note">Bu namuna forma. Xabar yuborilmaydi.</p>
 
-            <label>
-              Ismingiz
-              <input
-                name="ism"
-                autocomplete="name"
-                placeholder="Ismingizni kiriting"
-                required
-              />
-            </label>
+            <fieldset disabled aria-label="Bog‘lanish formasi namunasi">
+              <label>
+                Ismingiz
+                <input
+                  name="ism"
+                  autocomplete="name"
+                  placeholder="Ismingizni kiriting"
+                />
+              </label>
 
-            <label>
-              Telefon raqamingiz
-              <input
-                type="tel"
-                name="telefon"
-                autocomplete="tel"
-                placeholder="+998 90 123 45 67"
-                required
-              />
-            </label>
+              <label>
+                Telefon raqamingiz
+                <input
+                  type="tel"
+                  name="telefon"
+                  autocomplete="tel"
+                  placeholder="+998 90 123 45 67"
+                />
+              </label>
 
-            <label>
-              Xabaringiz
-              <textarea
-                name="xabar"
-                rows="4"
-                placeholder="Xabaringizni yozing"
-                required
-              ></textarea>
-            </label>
+              <label>
+                Xabaringiz
+                <textarea
+                  name="xabar"
+                  rows="4"
+                  placeholder="Xabaringizni yozing"
+                ></textarea>
+              </label>
 
-            <button class="button" type="submit">Xabar yuborish</button>
-            <small role="status">Xabar yuborish uchun server kerak.</small>
+              <button class="button" type="submit" disabled>
+                Xabar yuborish
+              </button>
+            </fieldset>
+
+            <small role="status"></small>
           </form>
         </div>
       </section>
