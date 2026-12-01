@@ -544,7 +544,23 @@ td {
     cursor: not-allowed;
 }
 
+/* Kartochkalar va hamkor logolari */
+.cards article,
+.partners li {
+    transition: transform 180ms ease, box-shadow 180ms ease;
+}
 
+@media (hover: hover) {
+    .cards article:hover,
+    .partners li:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 24px rgba(21, 44, 62, 0.16);
+    }
+
+    #qanday-ishlaydi .steps article:hover {
+        box-shadow: 0 12px 24px rgba(10, 28, 46, 0.35);
+    }
+}
 @media (max-width: 800px) {
     .menu-toggle {
         display: block;
