@@ -232,44 +232,48 @@
             </div>
           </div>
 
-          <form class="contact-form">
+          <form
+            class="contact-form"
+            name="boglanish"
+            method="POST"
+            data-netlify="true"
+          >
+            <input type="hidden" name="form-name" value="boglanish" />
+
             <h2>Bog‘lanish</h2>
-            <p class="contact-note">Bu namuna forma. Xabar yuborilmaydi.</p>
 
-            <fieldset disabled aria-label="Bog‘lanish formasi namunasi">
-              <label>
-                Ismingiz
-                <input
-                  name="ism"
-                  autocomplete="name"
-                  placeholder="Ismingizni kiriting"
-                />
-              </label>
+            <label>
+              Ismingiz
+              <input
+                name="ism"
+                autocomplete="name"
+                placeholder="Ismingizni kiriting"
+                required
+              />
+            </label>
 
-              <label>
-                Telefon raqamingiz
-                <input
-                  type="tel"
-                  name="telefon"
-                  autocomplete="tel"
-                  placeholder="+998 90 123 45 67"
-                />
-              </label>
+            <label>
+              Telefon raqamingiz
+              <input
+                type="tel"
+                name="telefon"
+                autocomplete="tel"
+                placeholder="+998 90 123 45 67"
+                required
+              />
+            </label>
 
-              <label>
-                Xabaringiz
-                <textarea
-                  name="xabar"
-                  rows="4"
-                  placeholder="Xabaringizni yozing"
-                ></textarea>
-              </label>
+            <label>
+              Xabaringiz
+              <textarea
+                name="xabar"
+                rows="4"
+                placeholder="Xabaringizni yozing"
+                required
+              ></textarea>
+            </label>
 
-              <button class="button" type="submit" disabled>
-                Xabar yuborish
-              </button>
-            </fieldset>
-
+            <button class="button" type="submit">Xabar yuborish</button>
             <small role="status"></small>
           </form>
         </div>
