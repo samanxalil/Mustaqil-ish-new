@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Demoga kirish — Ombor.uz</title>
+
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Outfit:wght@600;700&display=swap"
+    />
+    <link rel="stylesheet" href="./login.css" />
+    <script src="./login.js" defer></script>
+  </head>
+  <body>
+    <main class="login-layout">
+      <aside class="intro">
+        <a class="brand" href="./index.html">Ombor<span>.uz</span></a>
+
+        <div>
+          <p class="eyebrow">Ombor.uz · O‘quv demo</p>
+          <h1>Omboringiz nazorati bir joyda.</h1>
+          <p class="intro-copy">
+            Tovar harakatini kuzating. Qoldiq va tushum qanday o‘zgarishini aniq
+            ko‘ring.
+          </p>
+
+          <ol class="steps">
+            <li>
+              <strong>Tovar qo‘shing</strong>
+              <small>Mahsulot nomi, kodi va narxini kiriting.</small>
+            </li>
+            <li>
+              <strong>Kirimni qayd eting</strong>
+              <small>Ombordagi zaxirani to‘ldiring.</small>
+            </li>
+            <li>
+              <strong>Sotuv natijasini ko‘ring</strong>
+              <small>Qoldiq va tushum o‘zgarishini kuzating.</small>
+            </li>
+          </ol>
+        </div>
+
+        <small>Ombor hisobi — tushunarli va tartibli.</small>
+      </aside>
+
+      <section class="panel" aria-labelledby="login-title">
+        <a class="back" href="./index.html">← Saytga qaytish</a>
+
+        <div class="form-box">
+          <p class="eyebrow">O‘quv demo</p>
+          <h2 id="login-title">Xush kelibsiz!</h2>
+          <p class="muted">
+            Ombor hisobini boshlash uchun demo hisobiga kiring.
+          </p>
+
+          <form id="login-form" method="post">
+            <label class="field">
+              Elektron pochta
+              <input
+                id="email"
+                type="email"
+                value="demo@ombor.uz"
+                autocomplete="username"
+                required
+              />
+            </label>
+
+            <label class="field">
+              Parol
+              <input
+                id="password"
+                type="password"
+                placeholder="Parolni kiriting"
+                autocomplete="current-password"
+                required
+              />
+            </label>
+
+            <div class="options">
+              <label class="remember">
+                <input id="remember" type="checkbox" />
+                Eslab qolish
+              </label>
+              <a href="#demo-account">Demo parolini ko‘rish</a>
+            </div>
+
+            <button type="submit">Demoga kirish</button>
+            <p id="login-error" class="error" role="alert"></p>
+          </form>
+
+          <div class="note" id="demo-account">
+            <strong>Ombor hisobini amalda o‘rganing</strong>
+            <p>Demo emaili: <code>demo@ombor.uz</code></p>
+            <p>Demo paroli: <code>Ombor2026!</code></p>
+          </div>
+
+          <p class="footnote">
+            Bu universitet mustaqil ishi uchun tayyorlangan o‘quv demo.
+          </p>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

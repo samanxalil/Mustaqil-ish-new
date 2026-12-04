@@ -60,7 +60,7 @@ img {
     padding: 64px 0;
 }
 
-.section > .container > h2,
+.section>.container>h2,
 .subtitle {
     text-align: center;
 }
@@ -108,9 +108,11 @@ nav a {
     font-size: 23px;
     font-weight: 800;
 }
-.brand span{
-    color:#77A5FF;
+
+.brand span {
+    color: #77A5FF;
 }
+
 nav a {
     padding: 6px 8px;
     border-radius: 6px;
@@ -254,7 +256,7 @@ nav a:hover {
 }
 
 
-#imkoniyatlar .cards article > img {
+#imkoniyatlar .cards article>img {
     width: 48px;
     height: 48px;
     margin-bottom: 14px;
@@ -370,11 +372,11 @@ nav a:hover {
     font-size: 18px;
 }
 
-.faq details[open] > summary::after {
+.faq details[open]>summary::after {
     content: "−";
 }
 
-.faq details[open] > summary {
+.faq details[open]>summary {
     padding-bottom: 5px;
 }
 
@@ -528,6 +530,7 @@ td {
     border-top: 1px solid #dee7ed;
     text-align: left;
 }
+
 .contact-form fieldset {
     min-width: 0;
     margin: 0;
@@ -544,13 +547,17 @@ td {
     cursor: not-allowed;
 }
 
-/* Kartochkalar va hamkor logolari */
 .cards article,
 .partners li {
     transition: transform 180ms ease, box-shadow 180ms ease;
 }
 
+.site-header .menu-toggle {
+    display: none;
+}
+
 @media (hover: hover) {
+
     .cards article:hover,
     .partners li:hover {
         transform: translateY(-4px);
@@ -561,6 +568,7 @@ td {
         box-shadow: 0 12px 24px rgba(10, 28, 46, 0.35);
     }
 }
+
 @media (max-width: 800px) {
     .menu-toggle {
         display: block;
@@ -640,5 +648,16 @@ td {
 @media (prefers-reduced-motion: reduce) {
     html {
         scroll-behavior: auto;
+    }
+}
+@media (max-width: 800px) {
+    .site-header .menu-toggle {
+        display: none;
+    }
+
+    .site-header #main-menu {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: wrap;
     }
 }
