@@ -1,34 +1,31 @@
 <!doctype html>
 <html lang="uz">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Ombor.uz — Ombor hisobi</title>
-    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./demo.css">
     <script src="./demo.js" defer></script>
-  </head>
-  <body>
-    <div class="layout" id="app" hidden>
-      <aside class="sidebar">
-        <a class="brand" href="#dashboard">Ombor<span>.uz</span></a>
+</head>
+<body>
+    <div id="app" class="layout" hidden>
+        <aside class="sidebar">
+            <a class="brand" href="#dashboard">Ombor<span>.uz</span></a>
 
-        <nav id="navigation" aria-label="Demo bo‘limlari">
-          <a href="#dashboard">Dashboard</a>
-          <a href="#mahsulotlar">Mahsulotlar</a>
-          <a href="#kirim">Kirim</a>
-          <a href="#chiqim">Chiqim</a>
-          <a href="#tarix">Harakatlar tarixi</a>
-          <a href="#hisobotlar">Hisobotlar</a>
-          <a href="#natija">Demo natijasi</a>
-        </nav>
+            <nav id="navigation" aria-label="Ombor bo‘limlari">
+                <a href="#dashboard">Dashboard</a>
+                <a href="#mahsulotlar">Mahsulotlar</a>
+                <a href="#kirim">Kirim</a>
+                <a href="#chiqim">Chiqim</a>
+                <a href="#tarix">Harakatlar tarixi</a>
+                <a href="#hisobotlar">Hisobotlar</a>
+            </nav>
 
-        <div class="sidebar-bottom">
-          <a class="button secondary" href="./index.html">← Saytga qaytish</a>
-          <button id="logout" class="button secondary" type="button">
-            Chiqish
-          </button>
-        </div>
-      </aside>
+            <div class="sidebar-bottom">
+                <a href="./index.html">← Saytga qaytish</a>
+                <button id="logout" type="button">Hisobdan chiqish</button>
+            </div>
+        </aside>
 
       <main class="content">
         <p id="notice" role="status" hidden></p>
@@ -36,6 +33,6 @@
       </main>
     </div>
 
-    <noscript>Demoni ishlatish uchun JavaScript’ni yoqing.</noscript>
-  </body>
+    <noscript>Demo ishlashi uchun JavaScript’ni yoqing.</noscript>
+</body>
 </html>

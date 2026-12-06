@@ -5,33 +5,28 @@ const storageKey = "ombor-uz-demo-v1";
 const app = document.querySelector("#app");
 const page = document.querySelector("#page");
 const notice = document.querySelector("#notice");
-const numbers = new Intl.NumberFormat("uz-UZ");
-const dates = new Intl.DateTimeFormat("sv-SE", {
+const formatNumber = new Intl.NumberFormat("uz-UZ");
+const formatDate = new Intl.DateTimeFormat("sv-SE", {
     timeZone: "Asia/Tashkent"
 });
 
-const categories = [
-    { id: "electronics", name: "Elektronika" },
-    { id: "accessories", name: "Aksessuarlar" },
-    { id: "other", name: "Boshqa" }
-];
-
-const today = () => dates.format(new Date());
-const money = value => `${numbers.format(value)} so‘m`;
-const units = value => `${numbers.format(value)} dona`;
+const today = () => formatDate.format(new Date());
+const units = number => `${formatNumber.format(number)} dona`;
+const money = number => `${formatNumber.format(number)} so‘m`;
+const id = () => crypto.randomUUID();
 
 function escapeHTML(value) {
-    const entities = {
-        "&": "&amp;", "<": "&lt;", ">": "&gt;",
-        '"': "&quot;", "'": "&#39;"
+    const symbols = {
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
     };
 
-    return String(value ?? "").replace(/[&<>"']/g, char => entities[char]);
+    return String(value ?? "").replace(/[&<>"']/g, char => symbols[char]);
 }
 
 function readData() {
     return JSON.parse(localStorage.getItem(storageKey)) ?? {
-        categories, products: [], movements: []
+        products: [],
+        movements: []
     };
 }
 
@@ -48,24 +43,51 @@ function hasAccess() {
     }
 }
 
-function showNotice(message) {
+function stock(data, productId) {
+    return data.movements.reduce((balance, movement) => {
+        if (movement.productId !== productId) return balance;
+
+        const change = movement.type === "in"
+            ? movement.quantity : -movement.quantity;
+
+        return balance + change;
+    }, 0);
+}
+
+function totals(movements) {
+    return movements.reduce((result, movement) => {
+        result[movement.type] += movement.quantity;
+
+        if (movement.type === "out" && movement.reason === "sale") {
+            result.revenue += movement.quantity * movement.unitPrice;
+        }
+
+        return result;
+    }, { in: 0, out: 0, revenue: 0 });
+}
+
+function go(route, message = "") {
     notice.textContent = message;
     notice.hidden = !message;
+
+    if (location.hash === `#${route}`) render();
+    else location.hash = route;
 }
 
-function go(route, message) {
-    location.hash = route;
-    showNotice(message);
-}
-
-function routeLink(route, label, secondary = false) {
+function link(route, label, secondary = false) {
     return `<a class="button${secondary ? " secondary" : ""}"
         href="#${route}">${label}</a>`;
 }
 
+function productLink(product) {
+    return `<a href="#tovar/${encodeURIComponent(product.id)}">
+        ${escapeHTML(product.name)}
+    </a>`;
+}
+
 function heading(title, description = "", actions = "") {
-    return `<header class="page-heading">
-        <div><h1>${title}</h1><p>${description}</p></div>
+    return `<header class="heading">
+        <div><h1>${title}</h1><p class="muted">${description}</p></div>
         <div class="actions">${actions}</div>
     </header>`;
 }
@@ -77,11 +99,11 @@ function card(content) {
 function metrics(items) {
     return `<div class="metrics">${items.map(([label, value, color = ""]) =>
         card(`<span class="muted">${label}</span>
-              <strong class="metric-value ${color}">${value}</strong>`)
+            <strong class="metric-value ${color}">${value}</strong>`)
     ).join("")}</div>`;
 }
 
-function table(columns, rows, empty = "Ma’lumot topilmadi.") {
+function table(columns, rows, empty = "Hozircha yozuv yo‘q.") {
     if (!rows.length) return `<p class="muted">${empty}</p>`;
 
     return `<div class="table-wrap"><table>
@@ -92,211 +114,103 @@ function table(columns, rows, empty = "Ma’lumot topilmadi.") {
     </table></div>`;
 }
 
-function productLink(product) {
-    return `<a href="#tovar/${encodeURIComponent(product.id)}">
-        ${escapeHTML(product.name)}</a>`;
-}
-
-function categoryList(data) {
-    // Avval saqlangan kategoriyalarni ham ro‘yxatda qoldiradi.
-    return Array.from(new Map(
-        [...categories, ...(data.categories ?? [])].map(item => [item.id, item])
-    ).values());
-}
-
-function options(items, selected) {
-    return items.map(item =>
-        `<option value="${escapeHTML(item.id)}"${item.id === selected ? " selected" : ""}>
-            ${escapeHTML(item.name)}
-        </option>`
-    ).join("");
-}
-
-function stock(data, productId) {
-    return data.movements.reduce((sum, movement) => {
-        if (movement.productId !== productId) return sum;
-        return sum + (movement.type === "in" ? movement.quantity : -movement.quantity);
-    }, 0);
-}
-
-function stockBadge(quantity, minimum) {
-    if (quantity <= 0) return '<span class="badge out">Tugagan</span>';
+function stockStatus(quantity, minimum) {
+    if (quantity === 0) return '<span class="badge empty">Tugagan</span>';
     if (quantity <= minimum) return '<span class="badge low">Kam qoldiq</span>';
     return '<span class="badge">Mavjud</span>';
 }
 
-function isSale(movement) {
-    return movement.type === "out" && movement.reason === "sale";
+function productOptions(products, selected = "") {
+    return products.map(product =>
+        `<option value="${escapeHTML(product.id)}"
+            ${product.id === selected ? "selected" : ""}>
+            ${escapeHTML(product.name)} (${escapeHTML(product.sku)})
+        </option>`
+    ).join("");
 }
 
-function totals(movements) {
-    return movements.reduce((result, movement) => {
-        result[movement.type] += movement.quantity;
-        if (isSale(movement)) {
-            result.revenue += movement.quantity * movement.unitPrice;
-        }
-        return result;
-    }, { in: 0, out: 0, revenue: 0 });
-}
-
-// Sanasi teng amallar saqlangan tartibda hisoblanadi.
-// Chiqimda eng oldin kirim qilingan donalar tannarxi olinadi (FIFO).
-function ledger(data) {
-    const states = new Map();
-
-    return [...data.movements].sort((a, b) => a.day.localeCompare(b.day))
-        .map(movement => {
-            if (!states.has(movement.productId)) {
-                states.set(movement.productId, { balance: 0, batches: [] });
-            }
-
-            const state = states.get(movement.productId);
-            let cost = 0;
-            let missingCost = false;
-
-            if (movement.type === "in") {
-                state.balance += movement.quantity;
-                state.batches.push({
-                    quantity: movement.quantity,
-                    price: movement.unitPrice
-                });
-            } else {
-                state.balance -= movement.quantity;
-                let remaining = movement.quantity;
-
-                while (remaining > 0 && state.batches.length) {
-                    const batch = state.batches[0];
-                    const taken = Math.min(remaining, batch.quantity);
-
-                    if (batch.price == null) missingCost = true;
-                    cost += taken * (batch.price ?? 0);
-                    batch.quantity -= taken;
-                    remaining -= taken;
-
-                    if (batch.quantity === 0) state.batches.shift();
-                }
-
-                if (remaining > 0) missingCost = true;
-            }
-
-            return {
-                ...movement,
-                balance: state.balance,
-                cost: missingCost ? null : cost
-            };
-        });
-}
-
-function historyTable(data, movements) {
-    const labels = {
-        purchase: "Kirim", sale: "Sotuv", writeoff: "Hisobdan chiqarish"
-    };
+function movementTable(data, movements) {
+    const ordered = movements.slice().reverse().sort(
+        (first, second) => second.day.localeCompare(first.day)
+    );
 
     return table(
-        ["Sana", "Tovar", "Amal", "Sabab", "Miqdor", "Birlik narxi", "Qoldiq"],
-        [...movements].reverse().map(movement => {
+        ["Sana", "Tovar", "Amal", "Miqdor", "Birlik narxi"],
+        ordered.map(movement => {
             const product = data.products.find(item => item.id === movement.productId);
             const incoming = movement.type === "in";
+            const action = incoming ? "Kirim" :
+                movement.reason === "sale" ? "Sotuv" : "Hisobdan chiqarish";
 
             return [
                 escapeHTML(movement.day),
                 product ? productLink(product) : "—",
-                `<span class="badge ${incoming ? "" : "out"}">${incoming ? "Kirim" : "Chiqim"}</span>`,
-                labels[movement.reason] ?? "—",
-                units(movement.quantity),
-                movement.unitPrice == null ? "—" : money(movement.unitPrice),
-                units(movement.balance)
+                `<span class="${incoming ? "green" : "red"}">${action}</span>`,
+                `${incoming ? "+" : "−"}${units(movement.quantity)}`,
+                movement.unitPrice == null ? "—" : money(movement.unitPrice)
             ];
-        }),
-        "Harakatlar tarixi hozircha bo‘sh."
+        })
     );
 }
 
-function dateRange(days) {
-    const end = today();
-    const start = new Date(`${end}T00:00:00Z`);
-    start.setUTCDate(start.getUTCDate() - days + 1);
-    return [start.toISOString().slice(0, 10), end];
+function lastDays(count) {
+    const end = new Date(`${today()}T00:00:00Z`);
+
+    return Array.from({ length: count }, (_, index) => {
+        const date = new Date(end);
+        date.setUTCDate(date.getUTCDate() - count + 1 + index);
+        return date.toISOString().slice(0, 10);
+    });
 }
 
-function periodFields() {
-    return `<label>Davr<select name="period">
-        <option value="1">Bugun</option>
-        <option value="7" selected>7 kun</option>
-        <option value="30">30 kun</option>
-        <option value="custom">Sana oralig‘i</option>
-    </select></label>
-    <label data-date hidden>Boshlanish sanasi
-        <input type="date" name="from" value="${dateRange(7)[0]}">
-    </label>
-    <label data-date hidden>Tugash sanasi
-        <input type="date" name="to" value="${today()}">
-    </label>`;
-}
+function charts(data, count) {
+    const rows = lastDays(count).map(day => ({
+        day,
+        ...totals(data.movements.filter(movement => movement.day === day))
+    }));
 
-function getPeriod(form) {
-    const custom = form.elements.period.value === "custom";
-    form.querySelectorAll("[data-date]").forEach(label => label.hidden = !custom);
+    const quantityMax = Math.max(1, ...rows.flatMap(row => [row.in, row.out]));
+    const revenueMax = Math.max(1, ...rows.map(row => row.revenue));
 
-    return custom
-        ? [form.elements.from.value, form.elements.to.value]
-        : dateRange(Number(form.elements.period.value));
-}
-
-function inPeriod(movements, from, to) {
-    return movements.filter(item => item.day >= from && item.day <= to);
-}
-
-function chart(movements, from, to, revenue = false) {
-    const cursor = new Date(`${from}T00:00:00Z`);
-    const rows = [];
-
-    while (cursor.toISOString().slice(0, 10) <= to && rows.length < 31) {
-        const day = cursor.toISOString().slice(0, 10);
-        rows.push([day, totals(movements.filter(item => item.day === day))]);
-        cursor.setUTCDate(cursor.getUTCDate() + 1);
-    }
-
-    const max = Math.max(1, ...rows.flatMap(([, row]) =>
-        revenue ? [row.revenue] : [row.in, row.out]
-    ));
-
-    function bar(value, color, label) {
+    function bar(value, max, color, label) {
         return `<span class="bar ${color}" style="height:${value / max * 100}%"
-            title="${label}" aria-label="${label}"></span>`;
+            title="${label}"></span>`;
     }
 
-    return `<div class="chart">${rows.map(([day, row]) =>
-        `<div class="chart-day">
-            <div class="bars" role="img" aria-label="${day}: ${
-                revenue ? money(row.revenue) :
-                `kirim ${units(row.in)}, chiqim ${units(row.out)}`
-            }">
-                ${revenue ? bar(row.revenue, "", money(row.revenue)) :
-                    bar(row.in, "in", `Kirim: ${units(row.in)}`) +
-                    bar(row.out, "out", `Chiqim: ${units(row.out)}`)}
-            </div>
-            <span>${day.slice(5)}</span>
-        </div>`
-    ).join("")}</div>`;
+    function chart(revenue) {
+        return `<div class="chart">${rows.map(row => {
+            const label = revenue ? money(row.revenue) :
+                `Kirim ${units(row.in)}, chiqim ${units(row.out)}`;
+
+            return `<div class="chart-day">
+                <div class="bars" role="img" aria-label="${row.day}: ${label}">
+                    ${revenue
+                        ? bar(row.revenue, revenueMax, "", label)
+                        : bar(row.in, quantityMax, "in", units(row.in)) +
+                          bar(row.out, quantityMax, "out", units(row.out))}
+                </div>
+                <span>${row.day.slice(5)}</span>
+            </div>`;
+        }).join("")}</div>`;
+    }
+
+    return card('<h2>Kunlik kirim va chiqim</h2><p>Kirim · Chiqim</p>' + chart(false)) +
+        card("<h2>Sotuv tushumi</h2>" + chart(true));
 }
 
 function showDashboard(data) {
-    const movements = ledger(data);
-    const daily = totals(inPeriod(movements, today(), today()));
-    const total = totals(movements);
+    const daily = totals(data.movements.filter(movement => movement.day === today()));
+    const total = totals(data.movements);
     const low = data.products.flatMap(product => {
         const quantity = stock(data, product.id);
-        return quantity <= product.minStock
-            ? [[productLink(product), units(quantity), units(product.minStock),
-                stockBadge(quantity, product.minStock)]]
-            : [];
+        if (quantity > product.minStock) return [];
+
+        return [[productLink(product), units(quantity),
+            units(product.minStock), stockStatus(quantity, product.minStock)]];
     });
 
     page.innerHTML = heading("Ombor holati", "Bugungi ko‘rsatkichlar",
-        routeLink("yangi", "+ Tovar qo‘shish") +
-        routeLink("kirim", "Kirim qilish", true) +
-        routeLink("chiqim", "Chiqim qilish", true)) +
+        link("kirim", "+ Kirim qilish") + link("chiqim", "Chiqim qilish", true)) +
         metrics([
             ["Mahsulot turlari", data.products.length],
             ["Jami qoldiq", units(total.in - total.out)],
@@ -304,499 +218,361 @@ function showDashboard(data) {
             ["Bugungi chiqim", units(daily.out), "red"],
             ["Bugungi sotuv tushumi", money(daily.revenue)]
         ]) +
-        card(`<form id="dashboard-period" class="filters">${periodFields()}</form>`) +
+        card(`<label>Diagrammalar davri
+            <select id="chart-period">
+                <option value="1">Bugun</option>
+                <option value="7" selected>7 kun</option>
+                <option value="30">30 kun</option>
+            </select>
+        </label>`) +
         '<div id="charts" class="columns"></div>' +
         `<div class="columns">
-            ${card("<h2>So‘nggi harakatlar</h2>" + historyTable(data, movements.slice(-5)))}
+            ${card("<h2>So‘nggi harakatlar</h2>" +
+                movementTable(data, data.movements.slice(-5)))}
             ${card("<h2>Kam qolgan tovarlar</h2>" +
-                table(["Tovar", "Qoldiq", "Minimal", "Holat"], low,
-                    "Kam qolgan tovar yo‘q."))}
+                table(["Tovar", "Qoldiq", "Minimal", "Holat"], low))}
         </div>`;
 
-    const form = page.querySelector("#dashboard-period");
-    const container = page.querySelector("#charts");
+    const period = page.querySelector("#chart-period");
+    const update = () => {
+        page.querySelector("#charts").innerHTML = charts(data, Number(period.value));
+    };
 
-    function updateCharts() {
-        const [from, to] = getPeriod(form);
-        const days = (Date.parse(to) - Date.parse(from)) / 86400000 + 1;
-
-        if (!Number.isFinite(days) || days < 1 || days > 31) {
-            container.innerHTML = card("<p>Diagramma uchun 1–31 kunlik davrni tanlang.</p>");
-            return;
-        }
-
-        const filtered = inPeriod(movements, from, to);
-        container.innerHTML =
-            card('<h2>Kunlik kirim va chiqim</h2><p><span class="green">Kirim</span> · <span class="red">Chiqim</span></p>' +
-                chart(filtered, from, to)) +
-            card("<h2>Sotuv tushumi</h2>" + chart(filtered, from, to, true));
-    }
-
-    form.addEventListener("input", updateCharts);
-    updateCharts();
+    period.addEventListener("change", update);
+    update();
 }
 
 function showProducts(data) {
-    const allCategories = categoryList(data);
-
     page.innerHTML = heading("Mahsulotlar", "Ombordagi tovarlar",
-        routeLink("yangi", "+ Tovar qo‘shish")) +
+        link("kirim/yangi", "+ Yangi tovar kirimi")) +
         card(`<div class="filters">
-            <label>Qidirish<input id="search" type="search" placeholder="Nomi yoki mahsulot kodi"></label>
-            <label>Kategoriya<select id="category-filter">
-                <option value="">Barchasi</option>${options(allCategories)}
-            </select></label>
-            <label>Holat<select id="stock-filter">
-                <option value="">Barchasi</option>
-                <option value="available">Mavjud</option>
-                <option value="low">Kam qoldiq</option>
-                <option value="out">Tugagan</option>
-            </select></label>
+            <label>Qidirish
+                <input id="search" type="search" placeholder="Tovar nomi yoki kodi">
+            </label>
         </div><div id="results"></div>`);
 
-    function filterProducts() {
-        const query = page.querySelector("#search").value.trim().toLowerCase();
-        const category = page.querySelector("#category-filter").value;
-        const status = page.querySelector("#stock-filter").value;
+    const search = page.querySelector("#search");
 
-        const rows = data.products.flatMap(product => {
-            const quantity = stock(data, product.id);
-            const state = quantity <= 0 ? "out" :
-                quantity <= product.minStock ? "low" : "available";
+    function filter() {
+        const query = search.value.trim().toLowerCase();
+        const rows = data.products
+            .filter(product => `${product.name} ${product.sku}`.toLowerCase().includes(query))
+            .map(product => {
+                const quantity = stock(data, product.id);
 
-            if (!(product.name + " " + product.sku).toLowerCase().includes(query) ||
-                (category && category !== product.categoryId) ||
-                (status && status !== state)) return [];
-
-            return [[
-                productLink(product), escapeHTML(product.sku),
-                escapeHTML(allCategories.find(item => item.id === product.categoryId)?.name),
-                units(quantity), money(product.salePrice), stockBadge(quantity, product.minStock)
-            ]];
-        });
+                return [
+                    productLink(product),
+                    escapeHTML(product.sku),
+                    units(quantity),
+                    money(product.salePrice),
+                    stockStatus(quantity, product.minStock)
+                ];
+            });
 
         page.querySelector("#results").innerHTML = table(
-            ["Tovar", "Mahsulot kodi", "Kategoriya", "Qoldiq", "Sotuv narxi", "Holat"],
-            rows, "Mahsulot topilmadi."
+            ["Tovar", "Mahsulot kodi", "Qoldiq", "Sotuv narxi", "Holat"],
+            rows, "Tovar topilmadi."
         );
     }
 
-    page.querySelector(".filters").addEventListener("input", filterProducts);
-    filterProducts();
+    search.addEventListener("input", filter);
+    filter();
 }
 
-function formPage(title, fields, back) {
+function showProduct(data, product) {
+    const productId = encodeURIComponent(product.id);
+    const quantity = stock(data, product.id);
+
+    page.innerHTML = heading(
+        escapeHTML(product.name),
+        `Mahsulot kodi: ${escapeHTML(product.sku)}`,
+        link(`kirim/${productId}`, "Kirim qilish") +
+        link(`chiqim/${productId}`, "Chiqim qilish", true)
+    ) + metrics([
+        ["Qoldiq", units(quantity)],
+        ["Minimal qoldiq", units(product.minStock)],
+        ["Sotuv narxi", money(product.salePrice)],
+        ["Holat", stockStatus(quantity, product.minStock)]
+    ]) + card("<h2>Shu tovarning harakatlari</h2>" + movementTable(
+        data, data.movements.filter(movement => movement.productId === product.id)
+    ));
+}
+
+function editor(title, fields) {
     page.innerHTML = heading(title) + `<section class="card form-card">
         <form id="editor">
-            <div class="form-grid">${fields}</div>
+            <div class="fields">${fields}</div>
+            <p class="preview" id="preview"></p>
             <p class="error" role="alert"></p>
             <div class="actions">
-                <button class="button" type="submit">Saqlash</button>
-                ${routeLink(back, "Bekor qilish", true)}
+                <button type="submit">Saqlash</button>
+                ${link("dashboard", "Bekor qilish", true)}
             </div>
         </form>
     </section>`;
 
-    const form = page.querySelector("#editor");
-
-    form.addEventListener("input", event => {
-        const field = event.target;
-        field.removeAttribute("aria-invalid");
-        const feedback = field.closest("label")?.querySelector("[data-field-error]");
-        if (feedback) feedback.textContent = "";
-        form.querySelector('[role="alert"]').textContent = "";
-    });
-
-    return form;
+    return page.querySelector("#editor");
 }
 
-function feedback(form, message, field) {
-    const fieldError = field?.closest("label")?.querySelector("[data-field-error]");
-    if (fieldError) {
-        field.setAttribute("aria-invalid", "true");
-        fieldError.textContent = message;
-        field.focus();
-    } else {
-        form.querySelector('[role="alert"]').textContent = message;
-    }
-}
+function showIncoming(data, selected) {
+    const defaultProduct = selected === "yangi" || !data.products.length
+        ? "new" : selected || data.products[0].id;
 
-function readImage(file) {
-    return new Promise((resolve, reject) => {
-        if (!["image/png", "image/jpeg", "image/webp"].includes(file.type) ||
-            file.size > 512 * 1024) {
-            reject(new Error("512 KB gacha bo‘lgan PNG, JPG yoki WebP rasm tanlang."));
-            return;
-        }
-
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = () => reject(new Error("Rasmni o‘qib bo‘lmadi."));
-        reader.readAsDataURL(file);
-    });
-}
-
-function showProductForm(data, product) {
-    const back = product ? `tovar/${encodeURIComponent(product.id)}` : "mahsulotlar";
-    const form = formPage(product ? "Tovarni tahrirlash" : "Yangi tovar", `
-        <label class="full">Tovar nomi
-            <input name="name" required maxlength="100" value="${escapeHTML(product?.name)}">
-            <small class="error" data-field-error></small>
-        </label>
-        <label>Mahsulot kodi
-            <input name="sku" required maxlength="40" value="${escapeHTML(product?.sku)}">
-            <small class="error" data-field-error></small>
-        </label>
-        <label>Kategoriya
-            <select name="category" required><option value="">Tanlang</option>
-                ${options(categoryList(data), product?.categoryId)}
+    const form = editor("Kirim qilish", `
+        <label class="full">Qaysi tovar keldi?
+            <select name="product">
+                <option value="new" ${defaultProduct === "new" ? "selected" : ""}>
+                    + Yangi tovar
+                </option>
+                ${productOptions(data.products, defaultProduct)}
             </select>
         </label>
-        <label>Sotuv narxi (so‘m)
-            <input name="price" type="number" min="0" max="9999999999"
-                step="1" required value="${escapeHTML(product?.salePrice)}">
+
+        <label class="full" data-new>Tovar nomi
+            <input name="name" maxlength="100" placeholder="Masalan, USB kabel" required>
         </label>
-        <label>Minimal qoldiq (dona)
-            <input name="minimum" type="number" min="0" max="999999"
-                step="1" required value="${product?.minStock ?? 0}">
+
+        <label data-new>Mahsulot kodi
+            <input name="sku" maxlength="40" placeholder="Masalan, USB-01" required>
         </label>
-        <label class="full">Rasm (ixtiyoriy)
-            <input name="image" type="file" accept="image/png,image/jpeg,image/webp">
-            <small class="muted">PNG, JPG yoki WebP, 512 KB gacha</small>
-            <small class="error" data-field-error></small>
+
+        <label data-new>Sotuv narxi (so‘m)
+            <input name="salePrice" type="number" min="0" max="999999999"
+                step="1" required>
         </label>
-        <label class="full">Izoh (ixtiyoriy)
-            <textarea name="description" rows="2">${escapeHTML(product?.description)}</textarea>
-        </label>`, back);
 
-    form.addEventListener("submit", async event => {
-        event.preventDefault();
-        const button = form.querySelector("button");
-        if (button.disabled) return;
-
-        const values = new FormData(form);
-        const name = values.get("name").trim();
-        const sku = values.get("sku").trim().toUpperCase();
-        const file = values.get("image");
-        let image = product?.image ?? "";
-
-        if (!name) return feedback(form, "Tovar nomini kiriting.", form.elements.name);
-        if (!sku) return feedback(form, "Mahsulot kodini kiriting.", form.elements.sku);
-
-        button.disabled = true;
-
-        try {
-            if (file.size) image = await readImage(file);
-
-            const fresh = readData();
-            if (fresh.products.some(item => item.sku.toUpperCase() === sku &&
-                item.id !== product?.id)) {
-                feedback(form, "Bu mahsulot kodi ishlatilgan.", form.elements.sku);
-                return;
-            }
-
-            const item = {
-                ...product,
-                id: product?.id ?? crypto.randomUUID(),
-                name, sku, image,
-                categoryId: values.get("category"),
-                salePrice: Number(values.get("price")),
-                minStock: Number(values.get("minimum")),
-                description: values.get("description").trim()
-            };
-
-            fresh.categories = categoryList(fresh);
-            fresh.products = product
-                ? fresh.products.map(old => old.id === item.id ? item : old)
-                : [...fresh.products, item];
-
-            saveData(fresh);
-            go(`tovar/${encodeURIComponent(item.id)}`,
-                product ? "Tovar yangilandi." : "Tovar 0 dona qoldiq bilan qo‘shildi.");
-        } catch (error) {
-            feedback(form, error.name === "QuotaExceededError"
-                ? "Brauzer xotirasi to‘ldi. Kichikroq rasm tanlang."
-                : error.message || "Tovarni saqlab bo‘lmadi.");
-        } finally {
-            button.disabled = false;
-        }
-    });
-}
-
-function showProduct(data, product) {
-    const id = encodeURIComponent(product.id);
-    const quantity = stock(data, product.id);
-    const category = categoryList(data).find(item => item.id === product.categoryId);
-    const image = /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(product.image ?? "")
-        ? `<img class="product-image" src="${escapeHTML(product.image)}" alt="${escapeHTML(product.name)}">`
-        : "";
-
-    page.innerHTML = heading(escapeHTML(product.name), `Kod: ${escapeHTML(product.sku)}`,
-        routeLink(`tahrir/${id}`, "Tahrirlash", true) +
-        routeLink(`kirim/${id}`, "Kirim qilish") +
-        routeLink(`chiqim/${id}`, "Chiqim qilish", true)) +
-        card(`${image}
-            <p>${stockBadge(quantity, product.minStock)}</p>
-            <p>${escapeHTML(product.description)}</p>
-            ${metrics([
-                ["Kategoriya", escapeHTML(category?.name)],
-                ["Qoldiq", units(quantity)],
-                ["Sotuv narxi", money(product.salePrice)],
-                ["Minimal qoldiq", units(product.minStock)]
-            ])}`) +
-        card("<h2>Harakatlar tarixi</h2>" +
-            historyTable(data, ledger(data).filter(item => item.productId === product.id)));
-}
-
-function showMovement(data, type, id) {
-    const incoming = type === "in";
-
-    if (!data.products.length) {
-        page.innerHTML = heading(incoming ? "Kirim qilish" : "Chiqim qilish") +
-            card("<p>Avval mahsulot qo‘shing.</p>" + routeLink("yangi", "+ Tovar qo‘shish"));
-        return;
-    }
-
-    const form = formPage(incoming ? "Kirim qilish" : "Chiqim qilish", `
-        <label class="full">Tovar
-            <select name="product">${options(data.products.map(product => ({
-                id: product.id, name: `${product.name} (${product.sku})`
-            })), id)}</select>
+        <label data-new>Minimal qoldiq (dona)
+            <input name="minStock" type="number" min="0" max="999999"
+                step="1" value="0" required>
         </label>
-        <label>Miqdor (dona)
+
+        <label>Kelgan tovar soni (dona)
             <input name="quantity" type="number" min="1" max="999999" step="1" required>
-            <small class="error" data-field-error></small>
         </label>
-        ${incoming ? "" : `<label>Sabab
-            <select name="reason">
-                <option value="sale">Sotuv</option>
-                <option value="writeoff">Hisobdan chiqarish</option>
-            </select>
-        </label>`}
-        <label data-price>${incoming ? "Birlik xarid narxi" : "Birlik sotuv narxi"} (so‘m)
-            <input name="price" type="number" min="0" max="9999999999" step="1" required>
+
+        <label>Bir dona xarid narxi (so‘m)
+            <input name="price" type="number" min="0" max="999999999" step="1" required>
         </label>
+
         <label>Sana
             <input name="day" type="date" value="${today()}" max="${today()}" required>
         </label>
-        ${incoming ? '<label>Yetkazib beruvchi (ixtiyoriy)<input name="supplier"></label>' : ""}
-        <label class="full">Izoh (ixtiyoriy)<textarea name="note" rows="2"></textarea></label>
-        <p class="preview full" id="preview"></p>`,
-        id ? `tovar/${encodeURIComponent(id)}` : "dashboard");
+    `);
 
     const fields = form.elements;
-    const button = form.querySelector("button");
-
-    function candidate() {
-        return {
-            id: crypto.randomUUID(),
-            productId: fields.product.value,
-            type,
-            reason: incoming ? "purchase" : fields.reason.value,
-            quantity: Number(fields.quantity.value),
-            unitPrice: fields.price.disabled ? null : Number(fields.price.value),
-            day: fields.day.value,
-            supplier: fields.supplier?.value.trim() ?? "",
-            note: fields.note.value.trim()
-        };
-    }
-
-    function preview() {
-        const fresh = readData();
-        const current = stock(fresh, fields.product.value);
-        const quantity = Number(fields.quantity.value);
-        const sale = !incoming && fields.reason.value === "sale";
-        fields.price.disabled = !incoming && !sale;
-        form.querySelector("[data-price]").hidden = fields.price.disabled;
-
-        const result = current + (incoming ? quantity : -quantity);
-        const insufficient = !incoming && quantity > 0 && (
-            result < 0 || (fields.day.value && ledger({
-                ...fresh, movements: [...fresh.movements, candidate()]
-            }).some(item => item.productId === fields.product.value && item.balance < 0))
-        );
-
-        button.disabled = insufficient;
-        const quantityError = fields.quantity.closest("label").querySelector("[data-field-error]");
-        quantityError.textContent = insufficient ? "Omborda tanlangan sana uchun yetarli tovar yo‘q." : "";
-        if (insufficient) fields.quantity.setAttribute("aria-invalid", "true");
-        else fields.quantity.removeAttribute("aria-invalid");
-
-        form.querySelector("#preview").textContent = insufficient
-            ? `Joriy qoldiq: ${units(current)} · Omborda yetarli tovar yo‘q.`
-            : `Joriy qoldiq: ${units(current)} · Amaldan keyin: ${units(result)}` +
-                (sale ? ` · Sotuv tushumi: ${money(quantity * Number(fields.price.value))}` : "");
-    }
-
-    if (!incoming) {
-        const setPrice = () => {
-            const product = data.products.find(item => item.id === fields.product.value);
-            fields.price.value = product?.salePrice ?? "";
-        };
-
-        fields.product.addEventListener("change", () => { setPrice(); preview(); });
-        setPrice();
-    }
-
-    form.addEventListener("input", preview);
-    preview();
-
-    form.addEventListener("submit", event => {
-        event.preventDefault();
-        if (button.disabled) return;
-
-        try {
-            const fresh = readData();
-            const movement = candidate();
-
-            if (!fresh.products.some(item => item.id === movement.productId)) {
-                feedback(form, "Tovar topilmadi. Sahifani yangilang.");
-                return;
-            }
-
-            fresh.movements.push(movement);
-
-            if (ledger(fresh).some(item =>
-                item.productId === movement.productId && item.balance < 0
-            )) {
-                feedback(form, "Omborda yetarli tovar yo‘q.", fields.quantity);
-                return;
-            }
-
-            saveData(fresh);
-            go(`tovar/${encodeURIComponent(movement.productId)}`,
-                incoming ? "Kirim saqlandi." : "Chiqim saqlandi.");
-        } catch {
-            feedback(form, "Amalni brauzer xotirasiga saqlab bo‘lmadi.");
-        }
-    });
-}
-
-function showHistory(data) {
-    const movements = ledger(data);
-
-    page.innerHTML = heading("Harakatlar tarixi", "Kirim va chiqim yozuvlari") +
-        card(`<form id="history-filters" class="filters">
-            <label>Boshlanish sanasi<input type="date" name="from"></label>
-            <label>Tugash sanasi<input type="date" name="to"></label>
-            <label>Tovar<select name="product">
-                <option value="">Barchasi</option>${options(data.products)}
-            </select></label>
-            <label>Amal<select name="type">
-                <option value="">Barchasi</option>
-                <option value="in">Kirim</option><option value="out">Chiqim</option>
-            </select></label>
-            <label>Sabab<select name="reason">
-                <option value="">Barchasi</option>
-                <option value="purchase">Kirim</option>
-                <option value="sale">Sotuv</option>
-                <option value="writeoff">Hisobdan chiqarish</option>
-            </select></label>
-        </form><div id="results"></div>`);
-
-    const form = page.querySelector("#history-filters");
-
-    function filter() {
-        const { from, to, product, type, reason } = form.elements;
-        const results = page.querySelector("#results");
-
-        if (from.value && to.value && from.value > to.value) {
-            results.textContent = "Boshlanish sanasi tugash sanasidan keyin bo‘lishi mumkin emas.";
-            return;
-        }
-
-        results.innerHTML = historyTable(data, movements.filter(item =>
-            (!from.value || item.day >= from.value) &&
-            (!to.value || item.day <= to.value) &&
-            (!product.value || item.productId === product.value) &&
-            (!type.value || item.type === type.value) &&
-            (!reason.value || item.reason === reason.value)
-        ));
-    }
-
-    form.addEventListener("input", filter);
-    filter();
-}
-
-function showReports(data) {
-    const movements = ledger(data);
-    page.innerHTML = heading("Hisobotlar", "Tanlangan davr bo‘yicha ko‘rsatkichlar") +
-        card(`<form id="report-period" class="filters">${periodFields()}</form>`) +
-        '<div id="results"></div>';
-
-    const form = page.querySelector("#report-period");
+    const error = form.querySelector(".error");
+    const preview = form.querySelector("#preview");
 
     function update() {
-        const [from, to] = getPeriod(form);
-        const results = page.querySelector("#results");
+        const isNew = fields.product.value === "new";
 
-        if (!from || !to || from > to) {
-            results.textContent = "To‘g‘ri sana oralig‘ini tanlang.";
-            return;
-        }
-
-        const selected = inPeriod(movements, from, to);
-        const total = totals(selected);
-        const sales = new Map();
-
-        selected.filter(isSale).forEach(item => {
-            const row = sales.get(item.productId) ?? { quantity: 0, revenue: 0 };
-            row.quantity += item.quantity;
-            row.revenue += item.quantity * item.unitPrice;
-            sales.set(item.productId, row);
+        form.querySelectorAll("[data-new]").forEach(label => {
+            label.hidden = !isNew;
+            label.querySelector("input").disabled = !isNew;
         });
 
-        const rows = [...sales].sort((a, b) => b[1].quantity - a[1].quantity)
-            .map(([id, row], index) => {
-                const product = data.products.find(item => item.id === id);
-                return [index + 1, product ? productLink(product) : "—",
-                    units(row.quantity), money(row.revenue)];
-            });
+        const current = isNew ? 0 : stock(data, fields.product.value);
+        const incoming = Number(fields.quantity.value);
 
-        results.innerHTML = metrics([
-            ["Jami kirim", units(total.in), "green"],
-            ["Jami chiqim", units(total.out), "red"],
-            ["Sotuv tushumi", money(total.revenue)]
-        ]) + card("<h2>Eng ko‘p sotilgan tovarlar</h2>" +
-            table(["№", "Tovar", "Sotilgan", "Sotuv tushumi"], rows,
-                "Tanlangan davrda sotuv bo‘lmagan."));
+        error.textContent = "";
+        preview.textContent =
+            `Hozirgi qoldiq: ${units(current)} → Kirimdan keyin: ${units(current + incoming)}`;
     }
 
     form.addEventListener("input", update);
     update();
+
+    form.addEventListener("submit", event => {
+        event.preventDefault();
+
+        try {
+            const fresh = readData();
+            let productId = fields.product.value;
+
+            if (productId === "new") {
+                const name = fields.name.value.trim();
+                const sku = fields.sku.value.trim().toUpperCase();
+
+                if (!name || !sku) {
+                    error.textContent = "Tovar nomi va mahsulot kodini kiriting.";
+                    return;
+                }
+
+                if (fresh.products.some(product => product.sku.toUpperCase() === sku)) {
+                    error.textContent =
+                        "Bu kod mavjud. Ro‘yxatdan o‘sha tovarni tanlang.";
+                    return;
+                }
+
+                productId = id();
+                fresh.products.push({
+                    id: productId,
+                    name,
+                    sku,
+                    categoryId: "other",
+                    salePrice: Number(fields.salePrice.value),
+                    minStock: Number(fields.minStock.value)
+                });
+            } else if (!fresh.products.some(product => product.id === productId)) {
+                error.textContent = "Tovar topilmadi. Sahifani yangilang.";
+                return;
+            }
+
+            fresh.movements.push({
+                id: id(),
+                productId,
+                type: "in",
+                reason: "purchase",
+                quantity: Number(fields.quantity.value),
+                unitPrice: Number(fields.price.value),
+                day: fields.day.value
+            });
+
+            // Yangi tovar va uning birinchi kirimi birga saqlanadi.
+            saveData(fresh);
+            go(`tovar/${encodeURIComponent(productId)}`,
+                `Kirim saqlandi. Qoldiq: ${units(stock(fresh, productId))}.`);
+        } catch {
+            error.textContent = "Kirimni brauzer xotirasiga saqlab bo‘lmadi.";
+        }
+    });
 }
 
-function showResult(data) {
-    const rows = ledger(data);
-    const latestSale = [...rows].reverse().find(isSale);
-
-    if (!latestSale) {
-        page.innerHTML = heading("Demo natijasi") +
-            card("<p>Natijani ko‘rish uchun mahsulot qo‘shing, kirim qiling va sotuvni saqlang.</p>" +
-                routeLink("yangi", "Tovar qo‘shish"));
+function showOutgoing(data, selected) {
+    if (!data.products.length) {
+        page.innerHTML = heading("Chiqim qilish") +
+            card("<p>Omborda hali tovar yo‘q. Avval kirim qiling.</p>" +
+                link("kirim/yangi", "Yangi tovar kirimi"));
         return;
     }
 
-    const product = data.products.find(item => item.id === latestSale.productId);
-    const revenue = latestSale.quantity * latestSale.unitPrice;
-    const cost = latestSale.cost;
-    const quantity = stock(data, latestSale.productId);
+    const form = editor("Chiqim qilish", `
+        <label class="full">Qaysi tovar chiqdi?
+            <select name="product">${productOptions(data.products, selected)}</select>
+        </label>
+        <label>Chiqayotgan tovar soni (dona)
+            <input name="quantity" type="number" min="1" max="999999" step="1" required>
+        </label>
+        <label>Sabab
+            <select name="reason">
+                <option value="sale">Sotuv</option>
+                <option value="writeoff">Hisobdan chiqarish</option>
+            </select>
+        </label>
+        <label data-sale>Bir dona sotuv narxi (so‘m)
+            <input name="price" type="number" min="0" max="999999999" step="1" required>
+        </label>
+    `);
 
-    page.innerHTML = heading("Har bir amal — aniq natija", "Oxirgi sotuv natijasi") +
-        card(`<p class="green">Sotuv qayd etildi · ${units(latestSale.quantity)} sotildi
-            · ${units(latestSale.balance)} qoldi · ${money(revenue)} tushum</p>`) +
-        metrics([
-            ["Sotuv tushumi", money(revenue)],
-            ["Sotilgan tovar tannarxi", cost == null ? "Ma’lumot yetarli emas" : money(cost)],
-            ["Yalpi foyda", cost == null ? "Hisoblanmadi" : money(revenue - cost), "green"]
-        ]) +
-        `<div class="columns">
-            ${card(`<h2>${product ? productLink(product) : "Tovar"}</h2>
-                <p class="metric-value">${units(quantity)}</p>
-                ${product ? stockBadge(quantity, product.minStock) : ""}`)}
-            ${card("<h2>Ushbu tovar bo‘yicha harakatlar</h2>" +
-                historyTable(data, rows.filter(item => item.productId === latestSale.productId)))}
-        </div>`;
+    const fields = form.elements;
+    const error = form.querySelector(".error");
+    const preview = form.querySelector("#preview");
+    const submit = form.querySelector('button[type="submit"]');
+
+    function setPrice() {
+        const product = data.products.find(item => item.id === fields.product.value);
+        fields.price.value = product.salePrice;
+    }
+
+    function update() {
+        const quantity = Number(fields.quantity.value);
+        const current = stock(data, fields.product.value);
+        const sale = fields.reason.value === "sale";
+        const insufficient = quantity > current;
+
+        form.querySelector("[data-sale]").hidden = !sale;
+        fields.price.disabled = !sale;
+        submit.disabled = insufficient;
+        error.textContent = insufficient ? "Omborda yetarli tovar yo‘q." : "";
+
+        preview.textContent = insufficient
+            ? `Hozirgi qoldiq: ${units(current)}`
+            : `Hozirgi qoldiq: ${units(current)} → Chiqimdan keyin: ${units(current - quantity)}` +
+                (sale ? ` · Tushum: ${money(quantity * Number(fields.price.value))}` : "");
+    }
+
+    fields.product.addEventListener("change", () => {
+        setPrice();
+        update();
+    });
+
+    form.addEventListener("input", update);
+    setPrice();
+    update();
+
+    form.addEventListener("submit", event => {
+        event.preventDefault();
+
+        try {
+            const fresh = readData();
+            const productId = fields.product.value;
+            const quantity = Number(fields.quantity.value);
+
+            if (!fresh.products.some(product => product.id === productId) ||
+                quantity > stock(fresh, productId)) {
+                error.textContent = "Omborda yetarli tovar yo‘q. Qoldiqni tekshiring.";
+                return;
+            }
+
+            const sale = fields.reason.value === "sale";
+            fresh.movements.push({
+                id: id(),
+                productId,
+                type: "out",
+                reason: fields.reason.value,
+                quantity,
+                unitPrice: sale ? Number(fields.price.value) : null,
+                day: today()
+            });
+
+            saveData(fresh);
+            go(`tovar/${encodeURIComponent(productId)}`,
+                `Chiqim saqlandi. Qoldiq: ${units(stock(fresh, productId))}.`);
+        } catch {
+            error.textContent = "Chiqimni brauzer xotirasiga saqlab bo‘lmadi.";
+        }
+    });
+}
+
+function showHistory(data, report = false) {
+    page.innerHTML = heading(
+        report ? "Hisobotlar" : "Harakatlar tarixi",
+        "Sana bo‘yicha ombor yozuvlarini ko‘ring"
+    ) + card(`<div class="filters">
+        <label>Boshlanish sanasi<input id="from" type="date"></label>
+        <label>Tugash sanasi<input id="to" type="date" value="${today()}"></label>
+        <label>Tovar<select id="product-filter">
+            <option value="">Barchasi</option>${productOptions(data.products)}
+        </select></label>
+    </div><div id="results"></div>`);
+
+    function filter() {
+        const from = page.querySelector("#from").value;
+        const to = page.querySelector("#to").value;
+        const product = page.querySelector("#product-filter").value;
+        const results = page.querySelector("#results");
+
+        if (from && to && from > to) {
+            results.textContent = "Boshlanish sanasi tugash sanasidan keyin bo‘lishi mumkin emas.";
+            return;
+        }
+
+        const movements = data.movements.filter(movement =>
+            (!from || movement.day >= from) &&
+            (!to || movement.day <= to) &&
+            (!product || movement.productId === product)
+        );
+
+        const total = totals(movements);
+        results.innerHTML = (report ? metrics([
+            ["Jami kirim", units(total.in), "green"],
+            ["Jami chiqim", units(total.out), "red"],
+            ["Sotuv tushumi", money(total.revenue)]
+        ]) : "") + movementTable(data, movements);
+    }
+
+    page.querySelector(".filters").addEventListener("input", filter);
+    filter();
 }
 
 function render() {
@@ -811,30 +587,31 @@ function render() {
     try {
         const data = readData();
         const [route, encodedId] = (location.hash.slice(1) || "dashboard").split("/");
-        const id = encodedId ? decodeURIComponent(encodedId) : "";
-        const product = data.products.find(item => item.id === id);
-        const active = ["yangi", "tovar", "tahrir"].includes(route)
-            ? "mahsulotlar" : route;
+        const selected = encodedId ? decodeURIComponent(encodedId) : "";
+        const product = data.products.find(item => item.id === selected);
+        const active = route === "tovar" ? "mahsulotlar" : route;
 
-        document.querySelectorAll("#navigation a").forEach(link => {
-            if (link.hash === "#" + active) link.setAttribute("aria-current", "page");
-            else link.removeAttribute("aria-current");
+        document.querySelectorAll("#navigation a").forEach(item => {
+            if (item.hash === `#${active}`) item.setAttribute("aria-current", "page");
+            else item.removeAttribute("aria-current");
         });
 
         switch (route) {
             case "mahsulotlar": showProducts(data); break;
-            case "yangi": showProductForm(data); break;
-            case "tovar": product ? showProduct(data, product) : showProducts(data); break;
-            case "tahrir": product ? showProductForm(data, product) : showProducts(data); break;
-            case "kirim": showMovement(data, "in", id); break;
-            case "chiqim": showMovement(data, "out", id); break;
+            case "tovar":
+                if (product) showProduct(data, product);
+                else showProducts(data);
+                break;
+            case "kirim":
+                showIncoming(data, selected === "yangi" ? "yangi" : product?.id);
+                break;
+            case "chiqim": showOutgoing(data, product?.id); break;
             case "tarix": showHistory(data); break;
-            case "hisobotlar": showReports(data); break;
-            case "natija": showResult(data); break;
+            case "hisobotlar": showHistory(data, true); break;
             default: showDashboard(data);
         }
     } catch {
-        page.textContent = "Demo ma’lumotlarini ochib bo‘lmadi.";
+        page.textContent = "Ombor ma’lumotlarini ochib bo‘lmadi.";
     }
 }
 
@@ -844,11 +621,10 @@ document.querySelector("#logout").addEventListener("click", () => {
     location.replace("./login.html");
 });
 
-document.querySelector("#navigation").addEventListener("click", () => showNotice(""));
-window.addEventListener("hashchange", render);
-window.addEventListener("pageshow", render);
-window.addEventListener("storage", event => {
-    if (event.key === accessKey) render();
+document.querySelector("#navigation").addEventListener("click", () => {
+    notice.hidden = true;
 });
 
+window.addEventListener("hashchange", render);
+window.addEventListener("pageshow", render);
 render();
