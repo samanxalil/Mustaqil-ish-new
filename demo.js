@@ -226,9 +226,8 @@ function startDemo() {
         <div class="fields">
           <label>Tovar kodi <input name="code" required maxlength="32" /></label>
           <label>Kategoriya <input name="category" required maxlength="60" /></label>
-          <label>Sotuv narxi (so‘m) <input name="price" type="number" min="1" step="1" required /></label>
-          <label>Minimal qoldiq (dona) <input name="minimum" type="number" min="0" step="1" required /></label>
         </div>
+        <label>Sotuv narxi (so‘m) <input name="price" type="number" min="1" step="1" required /></label>
         <label>Izoh (ixtiyoriy) <input name="note" maxlength="160" /></label>
         <p class="error" role="alert"></p>
         <div class="actions"><button class="btn primary">Saqlash</button>${link("Bekor qilish", "mahsulotlar")}</div>
@@ -249,7 +248,7 @@ function startDemo() {
       }
       const product = {
         id: crypto.randomUUID(), name, code, category, quantity: 0,
-        price: Number(fields.get("price")), minimum: Number(fields.get("minimum")),
+        price: Number(fields.get("price")), minimum: 0,
         note: fields.get("note").trim(), lots: [],
       };
       save({ ...data, products: [...data.products, product] });
