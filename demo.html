@@ -1,38 +1,33 @@
 <!doctype html>
 <html lang="uz">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Ombor.uz — Ombor hisobi</title>
-    <link rel="stylesheet" href="./demo.css">
-    <script src="./demo.js" defer></script>
-</head>
-<body>
-    <div id="app" class="layout" hidden>
-        <aside class="sidebar">
-            <a class="brand" href="#dashboard">Ombor<span>.uz</span></a>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ombor.uz — Demo</title>
+    <link rel="stylesheet" href="demo.css" />
+    <script src="demo.js" defer></script>
+  </head>
+  <body>
+    <div class="layout" id="app" hidden>
+      <aside class="sidebar">
+        <a class="brand" href="#dashboard">Ombor<span>.uz</span></a>
 
-            <nav id="navigation" aria-label="Ombor bo‘limlari">
-                <a href="#dashboard">Dashboard</a>
-                <a href="#mahsulotlar">Mahsulotlar</a>
-                <a href="#kirim">Kirim</a>
-                <a href="#chiqim">Chiqim</a>
-                <a href="#tarix">Harakatlar tarixi</a>
-                <a href="#hisobotlar">Hisobotlar</a>
-            </nav>
+        <nav id="navigation" aria-label="Demo menyusi">
+          <a href="#dashboard">▦ Dashboard</a>
+          <a href="#mahsulotlar">◇ Mahsulotlar</a>
+          <a href="#kirim">↓ Kirim</a>
+          <a href="#chiqim">↑ Chiqim</a>
+          <a href="#tarix">◷ Harakatlar tarixi</a>
+          <a href="#hisobotlar">▥ Hisobotlar</a>
+        </nav>
 
-            <div class="sidebar-bottom">
-                <a href="./index.html">← Saytga qaytish</a>
-                <button id="logout" type="button">Hisobdan chiqish</button>
-            </div>
-        </aside>
+        <a class="btn back" href="./index.html">← Saytga qaytish</a>
+      </aside>
 
-      <main class="content">
-        <p id="notice" role="status" hidden></p>
+      <main class="main">
+        <div id="notice" role="status"></div>
         <div id="page"></div>
       </main>
     </div>
-
-    <noscript>Demo ishlashi uchun JavaScript’ni yoqing.</noscript>
-</body>
+  </body>
 </html>
