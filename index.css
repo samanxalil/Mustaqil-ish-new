@@ -90,6 +90,7 @@ button, input, textarea {
 }
 
 .navbar {
+  position: relative;
   justify-content: space-between;
   padding: 15px 0;
 }
@@ -143,6 +144,16 @@ button, input, textarea {
 .button:disabled {
   opacity: 0.65;
   cursor: wait;
+}
+
+/* Menyu ichidagi tugma (kompyuterda) */
+.navbar nav a.button {
+  padding: 11px 18px;
+  border-radius: 9px;
+}
+
+.navbar nav a.button.light:hover {
+  background: var(--accent);
 }
 
 .menu-toggle {
@@ -487,39 +498,98 @@ footer p {
   to { opacity: 1; transform: translateY(0); }
 }
 
+/* Planshet va telefon */
 @media (max-width: 860px) {
+  /* ☰ tugmasi */
   .menu-toggle {
-    display: block;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
     margin-left: auto;
   }
 
+  .menu-toggle span {
+    width: 20px;
+    margin: 0;
+  }
+
+  /* ☰ bosilganda pastga ochiladigan ro'yxat */
   .site-header #main-menu {
-    display: none;
-    order: 3;
-    flex-basis: 100%;
-    padding: 6px;
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    flex-wrap: nowrap;
+    gap: 4px;
+    order: 0;
+    padding: 10px;
     border: 1px solid #ffffff30;
-    border-radius: 9px;
+    border-radius: 12px;
+    background: #2a4a5f;
+    box-shadow: 0 16px 32px #152c3e55;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px);
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease,
+      visibility 0s linear 0.2s;
   }
 
   .site-header #main-menu.open {
-    display: grid;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    pointer-events: auto;
+    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s;
   }
 
+  .navbar nav a {
+    padding: 12px;
+  }
+
+  .navbar nav a.button {
+    margin-top: 6px;
+    padding: 13px 18px;
+  }
+
+  /* Hero: chapga tekislangan */
   .two-columns {
     grid-template-columns: 1fr;
   }
 
   .hero {
-    text-align: center;
+    padding: 32px 0 40px;
+    text-align: left;
+  }
+
+  .hero .two-columns {
+    gap: 28px;
   }
 
   .hero p {
-    margin-inline: auto;
+    max-width: none;
+    margin: 16px 0 24px;
+  }
+
+  .hero .button {
+    display: inline-block;
+    width: auto;
+    min-width: 0;
+    padding: 13px 22px;
   }
 
   .hero-image {
-    max-height: 350px;
+    width: 100%;
+    max-width: 460px;
+    max-height: none;
+    height: auto;
+    margin-inline: 0;
   }
 
   .partners {
@@ -531,18 +601,19 @@ footer p {
   }
 }
 
+/* Telefon */
 @media (max-width: 540px) {
   .container {
     width: calc(100% - 32px);
   }
 
-  .navbar {
-    gap: 8px;
+  .hero h1 {
+    font-size: clamp(1.9rem, 8.5vw, 2.3rem);
+    line-height: 1.12;
   }
 
-  .site-header .button {
-    padding: 8px 10px;
-    font-size: 0.82rem;
+  .hero p {
+    font-size: 1.05rem;
   }
 
   .cards {
@@ -551,6 +622,10 @@ footer p {
 
   .partners {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .partners li:last-child {
+    grid-column: 1 / -1;
   }
 
   .contact-info {
