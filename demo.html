@@ -14,7 +14,25 @@
   </head>
   <body>
     <div class="layout" id="app" hidden>
-      <aside class="sidebar">
+      <!-- Faqat telefonda ko'rinadigan tepa panel -->
+      <header class="mobile-topbar">
+        <button
+          class="menu-btn"
+          id="menuBtn"
+          type="button"
+          aria-label="Menyuni ochish"
+          aria-controls="sidebar"
+          aria-expanded="false"
+        >
+          <span></span><span></span><span></span>
+        </button>
+        <a class="brand" href="#dashboard">Ombor<span>.uz</span></a>
+      </header>
+
+      <!-- Qoraytiruvchi fon -->
+      <div class="overlay" id="overlay"></div>
+
+      <aside class="sidebar" id="sidebar">
         <a class="brand" href="#dashboard">Ombor<span>.uz</span></a>
 
         <nav id="navigation" aria-label="Demo bo‘limlari">

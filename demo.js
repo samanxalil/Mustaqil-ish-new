@@ -689,3 +689,32 @@ function startDemo() {
   window.addEventListener("hashchange", render);
   render();
 }
+
+(function () {
+  var sidebar = document.getElementById("sidebar");
+  var overlay = document.getElementById("overlay");
+  var btn = document.getElementById("menuBtn");
+
+  function setMenu(open) {
+    sidebar.classList.toggle("open", open);
+    overlay.classList.toggle("show", open);
+    document.body.classList.toggle("menu-open", open);
+    btn.setAttribute("aria-expanded", open);
+    btn.setAttribute("aria-label", open ? "Menyuni yopish" : "Menyuni ochish");
+  }
+
+  btn.addEventListener("click", function () {
+    setMenu(!sidebar.classList.contains("open"));
+  });
+  overlay.addEventListener("click", function () { setMenu(false); });
+  sidebar.addEventListener("click", function (e) {
+    if (e.target.closest("a")) setMenu(false);
+  });
+  window.addEventListener("hashchange", function () { setMenu(false); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") setMenu(false);
+  });
+  window.addEventListener("resize", function () {
+    if (window.innerWidth > 760) setMenu(false);
+  });
+})();
