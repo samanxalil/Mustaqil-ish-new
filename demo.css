@@ -785,107 +785,34 @@ td a {
 }
 
 @media (max-width: 760px) {
-  .layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  /* Tepa panel */
-  .mobile-topbar {
+  .sidebar nav,
+  #navigation {
     display: flex;
-    align-items: center;
-    gap: 12px;
-    position: sticky;
-    top: 0;
-    z-index: 900;
-    padding: 10px 16px;
-    background: #fff;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .mobile-topbar .brand {
-    padding: 0;
-  }
-
-  .menu-btn {
-    display: grid;
+    flex-direction: column;   /* tepadan pastga */
+    flex-wrap: nowrap;
     gap: 4px;
-    align-content: center;
-    justify-items: center;
-    width: 40px;
-    height: 40px;
     padding: 0;
-    background: #fff;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    cursor: pointer;
+    background: none;
+    border: 0;
+    border-radius: 0;
   }
 
-  .menu-btn span {
+  .sidebar nav a,
+  #navigation a {
     display: block;
-    width: 18px;
-    height: 2px;
-    background: var(--ink);
-    border-radius: 2px;
-  }
-
-  /* Chapdan chiqadigan panel */
-  .sidebar {
-    position: fixed;
-    top: 0;
-    left: 0;
-    z-index: 1000;
-    width: min(280px, 85vw);
-    height: 100vh;
-    height: 100dvh;
-    overflow-y: auto;
-    gap: 22px;
-    padding: 20px 14px;
-    border-right: 1px solid var(--border);
-    border-bottom: 0;
-    transform: translateX(-100%);
-    visibility: hidden;
-    transition: transform .3s ease, visibility 0s linear .3s;
-  }
-
-  .sidebar.open {
-    transform: translateX(0);
-    visibility: visible;
-    box-shadow: 6px 0 24px rgba(21, 44, 62, .18);
-    transition: transform .3s ease, visibility 0s;
-  }
-
-  /* Menyu punktlari desktopdagidek ustun bo'lib turadi */
-  .sidebar nav {
-    display: grid;
-    gap: 4px;
-  }
-
-  .sidebar nav a {
+    min-height: 0;
     padding: 11px 12px;
+    border-radius: 7px;
+    background: none;
+    text-align: left;
+    line-height: 1.55;
   }
 
-  .back {
-    align-self: stretch;
-  }
-
-  /* Qoraytiruvchi fon */
-  .overlay {
-    display: block;
-    position: fixed;
-    inset: 0;
-    z-index: 999;
-    background: rgba(21, 44, 62, .45);
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity .3s ease;
-  }
-
-  .overlay.show {
-    opacity: 1;
-    pointer-events: auto;
-  }
-
-  body.menu-open {
-    overflow: hidden;
+  .sidebar nav a:hover,
+  .sidebar nav a[aria-current],
+  #navigation a:hover,
+  #navigation a[aria-current] {
+    background: var(--light-blue);
+    color: var(--ink);
   }
 }
