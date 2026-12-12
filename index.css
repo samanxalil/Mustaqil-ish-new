@@ -91,7 +91,7 @@ button, input, textarea {
 
 .navbar {
   position: relative;
-  justify-content: space-between;
+  justify-content:center;
   padding: 15px 0;
 }
 
