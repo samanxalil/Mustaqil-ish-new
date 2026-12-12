@@ -221,3 +221,20 @@ button:hover {
         gap: 24px;
     }
 }
+@media (max-width: 760px) {
+    .intro {
+        padding: 16px 20px;
+    }
+
+    .intro > :not(.brand) {
+        display: none;
+    }
+
+    .panel {
+        padding: 20px 16px;
+        gap:16px;
+    }
+    .field input {
+       font-size: 16px;
+    }
+}
