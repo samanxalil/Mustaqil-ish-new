@@ -647,3 +647,28 @@ footer p {
     transition: none;
   }
 }
+/* Kompyuterda: havolalar o'rtada, tugma o'ngda */
+@media (min-width: 861px) {
+  .navbar .brand {
+    flex: 1 1 0;
+  }
+
+  /* Logo bilan bir xil kenglikdagi bo'sh joy, shunda havolalar aniq o'rtada turadi */
+  .navbar::after {
+    content: "";
+    flex: 1 1 0;
+  }
+
+  .navbar #main-menu {
+    flex-wrap: nowrap;
+    justify-content: center;
+  }
+
+  /* Tugma o'ngda qoladi */
+  .navbar #main-menu a.button {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    transform: translateY(-50%);
+  }
+}
