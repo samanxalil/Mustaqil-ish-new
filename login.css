@@ -34,7 +34,6 @@ a {
     min-height: 100vh;
 }
 
-/* Chap panel */
 .intro {
     display: flex;
     flex-direction: column;
@@ -99,7 +98,6 @@ a {
     display: block;
 }
 
-/* O‘ng panel */
 .panel {
     display: grid;
     grid-template-rows: auto 1fr;

@@ -524,7 +524,6 @@ function startDemo() {
       } else {
         let remaining = quantity;
 
-        // Omborga avval kelgan partiya birinchi sarflanadi.
         for (const lot of lots) {
           const used = Math.min(lot.remaining, remaining);
           lot.remaining -= used;

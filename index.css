@@ -75,7 +75,6 @@ button, input, textarea {
   color: white;
 }
 
-/* Menyu va tugmalar */
 .site-header {
   position: sticky;
   top: 0;
@@ -146,7 +145,6 @@ button, input, textarea {
   cursor: wait;
 }
 
-/* Menyu ichidagi tugma (kompyuterda) */
 .navbar nav a.button {
   padding: 11px 18px;
   border-radius: 9px;
@@ -175,7 +173,6 @@ button, input, textarea {
   background: currentColor;
 }
 
-/* Bosh ekran */
 .hero {
   padding: clamp(44px, 7vw, 88px) 0;
   background: white;
@@ -206,7 +203,6 @@ button, input, textarea {
   object-fit: contain;
 }
 
-/* Hamkorlar, imkoniyatlar va qadamlar */
 .section {
   padding: clamp(42px, 6vw, 72px) 0;
 }
@@ -332,7 +328,6 @@ button, input, textarea {
   color: #ffe0e0;
 }
 
-/* Savol-javob */
 .faq {
   display: grid;
   gap: 10px;
@@ -378,7 +373,6 @@ button, input, textarea {
   color: var(--muted);
 }
 
-/* Bog‘lanish va footer */
 .contact {
   background: #edf2f5;
 }
@@ -488,7 +482,6 @@ footer p {
   border-top: 1px solid #ffffff40;
 }
 
-/* script.js orqali ishga tushadigan animatsiya */
 .revealed {
   animation: appear 350ms ease-out both;
 }
@@ -498,9 +491,7 @@ footer p {
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* Planshet va telefon */
 @media (max-width: 860px) {
-  /* ☰ tugmasi */
   .menu-toggle {
     display: flex;
     flex-direction: column;
@@ -515,7 +506,6 @@ footer p {
     margin: 0;
   }
 
-  /* ☰ bosilganda pastga ochiladigan ro'yxat */
   .site-header #main-menu {
     position: absolute;
     top: calc(100% + 4px);
@@ -558,7 +548,6 @@ footer p {
     padding: 13px 18px;
   }
 
-  /* Hero: chapga tekislangan */
   .two-columns {
     grid-template-columns: 1fr;
   }
@@ -601,7 +590,6 @@ footer p {
   }
 }
 
-/* Telefon */
 @media (max-width: 540px) {
   .container {
     width: calc(100% - 32px);
@@ -647,13 +635,11 @@ footer p {
     transition: none;
   }
 }
-/* Kompyuterda: havolalar o'rtada, tugma o'ngda */
 @media (min-width: 861px) {
   .navbar .brand {
     flex: 1 1 0;
   }
 
-  /* Logo bilan bir xil kenglikdagi bo'sh joy, shunda havolalar aniq o'rtada turadi */
   .navbar::after {
     content: "";
     flex: 1 1 0;
@@ -664,7 +650,6 @@ footer p {
     justify-content: center;
   }
 
-  /* Tugma o'ngda qoladi */
   .navbar #main-menu a.button {
     position: absolute;
     top: 50%;

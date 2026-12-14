@@ -343,19 +343,16 @@ td a {
   background: #c74c4a;
 }
 
-/* Kompyuterda mobil elementlar yashirin */
 .mobile-topbar,
 .overlay {
   display: none;
 }
 
-/* Planshet va telefon: chapdan chiqadigan menyu */
 @media (max-width: 760px) {
   .layout {
     display: block;
   }
 
-  /* Tepada ☰ tugmasi va logo */
   .mobile-topbar {
     display: flex;
     align-items: center;
@@ -395,7 +392,6 @@ td a {
     border-radius: 2px;
   }
 
-  /* Chapdan chiqadigan panel (yopiq holati) */
   .sidebar {
     position: fixed;
     top: 0;
@@ -414,7 +410,6 @@ td a {
     transition: transform .3s ease, visibility 0s linear .3s;
   }
 
-  /* Ochiq holati */
   .sidebar.open {
     transform: translateX(0);
     visibility: visible;
@@ -422,7 +417,6 @@ td a {
     transition: transform .3s ease, visibility 0s;
   }
 
-  /* Menyu punktlari tepadan pastga */
   .sidebar nav {
     display: flex;
     flex-direction: column;
@@ -438,7 +432,6 @@ td a {
     align-self: stretch;
   }
 
-  /* Qoraytiruvchi fon */
   .overlay {
     display: block;
     position: fixed;
