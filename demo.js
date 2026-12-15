@@ -717,3 +717,57 @@ function startDemo() {
     if (window.innerWidth > 760) setMenu(false);
   });
 })();
+const OmborAPI = {
+  async getProducts(search = "") {
+    const url = new URL("/api/products.php", window.location.origin);
+    if (search.trim()) url.searchParams.set("q", search.trim());
+
+    const res = await fetch(url.toString(), { credentials: "same-origin" });
+    if (res.status === 401) {
+      window.location.href = "/login.php";
+      return [];
+    }
+    const data = await res.json();
+    if (!res.ok || !data.ok) throw new Error(data.message || "Mahsulotlarni yuklab bo‘lmadi");
+    return data.products;
+  },
+
+  async createMovement({ product_id, movement_type, quantity, note = "" }) {
+    const res = await fetch("/api/movements.php", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "same-origin",
+      body: JSON.stringify({ product_id, movement_type, quantity, note }),
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) throw new Error(data.message || "Harakatni saqlab bo‘lmadi");
+    return data;
+  },
+};
+
+// Mavjud renderProducts(items) funksiyangizni API natijasiga bog'lash misoli:
+async function initDemoWithBackend(searchQuery = "") {
+  try {
+    const products = await OmborAPI.getProducts(searchQuery);
+    if (typeof renderProducts === "function") {
+      renderProducts(products);
+    }
+  } catch (err) {
+    console.error("API xatosi:", err.message);
+  }
+}
+
+// Kirim/chiqim formasi yuborilganda:
+async function handleMovementSubmit(formEl) {
+  const fd = new FormData(formEl);
+  const payload = {
+    product_id: Number(fd.get("product_id")),
+    movement_type: String(fd.get("movement_type")), // 'in' yoki 'out'
+    quantity: Number(fd.get("quantity")),
+    note: String(fd.get("note") || "").trim(),
+  };
+
+  const result = await OmborAPI.createMovement(payload);
+  await initDemoWithBackend();
+  return result;
+}
