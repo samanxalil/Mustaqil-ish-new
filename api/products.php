@@ -4,32 +4,61 @@ declare(strict_types=1);
 
 session_start();
 header('Content-Type: application/json; charset=utf-8');
-require_once __DIR__ . '/../config/database.php';
 
-if (empty($_SESSION['user_id'])) {
-    http_response_code(401);
-    echo json_encode(['ok' => false, 'message' => 'Avtorizatsiya talab qilinadi.']);
-    exit;
+$dbConfig = __DIR__ . '/../config/database.php';
+if (is_file($dbConfig) && filesize($dbConfig) > 0) {
+    require_once $dbConfig;
 }
 
-$q = trim($_GET['q'] ?? '');
-
-if ($q !== '') {
-    $stmt = $pdo->prepare('
-        SELECT p.*, c.name AS category_name
-        FROM products p
-        LEFT JOIN categories c ON c.id = p.category_id
-        WHERE p.name LIKE :q OR p.sku LIKE :q OR p.brand_or_store LIKE :q
-        ORDER BY p.id DESC
-    ');
-    $stmt->execute(['q' => '%' . $q . '%']);
-} else {
-    $stmt = $pdo->query('
-        SELECT p.*, c.name AS category_name
-        FROM products p
-        LEFT JOIN categories c ON c.id = p.category_id
-        ORDER BY p.id DESC
-    ');
+if (!isset($pdo) || !($pdo instanceof PDO)) {
+    $pdo = new PDO(
+        'mysql:host=127.0.0.1;dbname=ombor_uz;charset=utf8mb4',
+        'root',
+        '',
+        [
+            PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        ]
+    );
 }
 
-echo json_encode(['ok' => true, 'products' => $stmt->fetchAll()]);
+try {
+    $stmt = $pdo->query('SELECT id, sku, name, quantity, sale_price FROM products ORDER BY id ASC');
+    echo json_encode([
+        'ok'   => true,
+        'data' => $stmt->fetchAll(),
+    ], JSON_UNESCAPED_UNICODE);
+} catch (Throwable $e) {
+    http_response_code(500);
+    echo json_encode([
+        'ok'    => false,
+        'error' => $e->getMessage(),
+    ], JSON_UNESCAPED_UNICODE);
+}
+
+async function loadProducts() {
+  const container = document.getElementById('products-list');
+  if (!container) return;
+
+  const res = await fetch('/api/products.php');
+  const json = await res.json();
+
+  if (!json.ok) {
+    container.innerHTML = `<p>Xato: ${json.error}</p>`;
+    return;
+  }
+
+  container.innerHTML = json.data
+    .map(item => `
+      <tr>
+        <td>${item.id}</td>
+        <td>${item.sku}</td>
+        <td>${item.name}</td>
+        <td>${item.quantity}</td>
+        <td>${item.sale_price}</td>
+      </tr>
+    `)
+    .join('');
+}
+
+document.addEventListener('DOMContentLoaded', loadProducts);
