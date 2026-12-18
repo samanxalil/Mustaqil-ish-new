@@ -1,8 +1,6 @@
 
 <?php
+require_once "db.php";
 
-require_once "config/database.php";
-
-echo "Database muvaffaqiyatli ulandi!";
-
+echo "Ombor.uz bazasiga muvaffaqiyatli ulandi!";
 ?>
