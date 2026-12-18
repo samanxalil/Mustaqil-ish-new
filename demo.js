@@ -1,14 +1,13 @@
-const LOGIN_KEY = "ombor-demo-login";
-const DATA_KEY = "ombor-uz-demo-v2";
-
-if (
-  sessionStorage.getItem(LOGIN_KEY) === "1" ||
-  localStorage.getItem(LOGIN_KEY) === "1"
-) {
-  startDemo();
-} else {
-  location.replace("./login.html");
-}
+fetch("api/data.php")
+  .then(async (res) => {
+    if (res.status === 401) return location.replace("./login.html");
+    const body = await res.json();
+    if (!res.ok) throw new Error(body.message);
+    startDemo(body);
+  })
+  .catch(() => {
+    document.body.textContent = "Bazaga ulanib bo‘lmadi. Apache va MySQL ishlayotganini tekshiring.";
+  });
 
 function startDemo() {
   const page = document.querySelector("#page");
